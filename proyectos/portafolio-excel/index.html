@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Modelo de portafolio en Excel · Jared Hernández</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Public+Sans:wght@400;600&family=Spectral:wght@500;600&display=swap">
+<link rel="stylesheet" href="../../assets/site.css">
+</head>
+<body class="interior">
+<div class="contenedor">
+  <nav class="nav" aria-label="Principal">
+    <a class="nav__marca" href="../../">Jared Hernández</a>
+    <ul><li><a href="../../#proyectos">&larr; Todos los proyectos</a></li></ul>
+  </nav>
+  <header class="interior__cabecera">
+    <h1>Modelo de portafolio en Excel con ocho activos</h1>
+    <p>Precios mensuales de mayo de 2022 a abril de 2024. A partir de los rendimientos mensuales se calculan el rendimiento esperado, la varianza, la desviación estándar, la matriz de covarianzas y las correlaciones, y se comparan cuatro escenarios de pesos.</p>
+    <div class="acciones">
+      <a class="boton boton--lleno" href="Portafolio_JaredHdz.xlsx" download>Descargar Excel</a>
+    </div>
+  </header>
+
+  <h2>Rendimiento y riesgo por activo</h2>
+  <p>Valores mensuales. El coeficiente de variación divide el riesgo entre el rendimiento esperado: entre más bajo (y positivo), menos riesgo por cada punto de rendimiento.</p>
+  <div class="tabla-scroll"><table class="datos">
+    <thead><tr><th scope="col">Activo</th><th scope="col">Rendimiento esperado</th><th scope="col">Riesgo (desv. estándar)</th><th scope="col">Coef. de variación</th><th scope="col">Peso con pesos iguales</th></tr></thead>
+    <tbody><tr><th scope="row">TSLA</th><td class="pos">1.01 %</td><td>19.04 %</td><td>18.93</td><td>12.5 %</td></tr><tr><th scope="row">USD/MXN</th><td class="neg">-0.79 %</td><td>2.24 %</td><td>-2.82</td><td>12.5 %</td></tr><tr><th scope="row">CLN4</th><td class="pos">1.21 %</td><td>5.23 %</td><td>4.31</td><td>12.5 %</td></tr><tr><th scope="row">FXI</th><td class="neg">-0.14 %</td><td>11.27 %</td><td>-81.39</td><td>12.5 %</td></tr><tr><th scope="row">0P0001CS05</th><td class="pos">0.84 %</td><td>0.12 %</td><td>0.14</td><td>12.5 %</td></tr><tr><th scope="row">AVAX</th><td class="pos">10.43 %</td><td>40.28 %</td><td>3.86</td><td>12.5 %</td></tr><tr><th scope="row">DETD6NP9</th><td class="pos">6.21 %</td><td>15.58 %</td><td>2.51</td><td>12.5 %</td></tr><tr><th scope="row">INMX</th><td class="pos">0.95 %</td><td>5.28 %</td><td>5.55</td><td>12.5 %</td></tr></tbody>
+  </table></div>
+
+  <h2>Escenarios del portafolio</h2>
+  <p>Rendimiento y riesgo mensuales del portafolio en cada escenario. La última columna es el desempeño: rendimiento entre riesgo.</p>
+  <div class="tabla-scroll"><table class="datos">
+    <thead><tr><th scope="col">Escenario</th><th scope="col">Rendimiento (Rp)</th><th scope="col">Riesgo</th><th scope="col">Desempeño</th></tr></thead>
+    <tbody><tr><th scope="row" class="destacado">Pesos iguales</th><td class="pos destacado">2.46 %</td><td class="destacado">6.70 %</td><td class="pos destacado">0.37</td></tr><tr><th scope="row">Máximo rendimiento</th><td class="pos">10.33 %</td><td class="">39.88 %</td><td class="pos">0.26</td></tr><tr><th scope="row">Mínimo riesgo</th><td class="neg">-0.77 %</td><td class="">2.12 %</td><td class="neg">-0.36</td></tr><tr><th scope="row">Mínimo rendimiento</th><td class="neg">-1.16 %</td><td class="">1.88 %</td><td class="neg">-0.62</td></tr></tbody>
+  </table></div>
+  <p class="nota">El escenario de pesos iguales asigna 12.5 % a cada activo.</p>
+
+  <h2>Matriz de correlación</h2>
+  <p>Valores cercanos a 1 indican que dos activos se mueven juntos; los negativos, que tienden a moverse en sentido contrario, lo que ayuda a diversificar.</p>
+  <div class="tabla-scroll"><table class="datos">
+    <thead><tr><th scope="col"></th><th scope="col">TSLA</th><th scope="col">USD/MXN</th><th scope="col">CLN4</th><th scope="col">FXI</th><th scope="col">0P0001CS05</th><th scope="col">AVAX</th><th scope="col">DETD6NP9</th><th scope="col">INMX</th></tr></thead>
+    <tbody><tr><th scope="row">TSLA</th><td class="">1.00</td><td></td><td></td><td></td><td></td><td></td><td></td><td></td></tr><tr><th scope="row">USD/MXN</th><td class="neg">-0.40</td><td class="">1.00</td><td></td><td></td><td></td><td></td><td></td><td></td></tr><tr><th scope="row">CLN4</th><td class="neg">-0.38</td><td class="neg">-0.16</td><td class="">1.00</td><td></td><td></td><td></td><td></td><td></td></tr><tr><th scope="row">FXI</th><td class="pos">0.04</td><td class="neg">-0.33</td><td class="pos">0.35</td><td class="">1.00</td><td></td><td></td><td></td><td></td></tr><tr><th scope="row">0P0001CS05</th><td class="neg">-0.09</td><td class="pos">0.19</td><td class="pos">0.26</td><td class="pos">0.10</td><td class="">1.00</td><td></td><td></td><td></td></tr><tr><th scope="row">AVAX</th><td class="pos">0.41</td><td class="neg">-0.42</td><td class="neg">-0.34</td><td class="neg">-0.01</td><td class="neg">-0.06</td><td class="">1.00</td><td></td><td></td></tr><tr><th scope="row">DETD6NP9</th><td class="pos">0.11</td><td class="neg">-0.35</td><td class="neg">-0.15</td><td class="pos">0.17</td><td class="neg">-0.03</td><td class="pos">0.35</td><td class="">1.00</td><td></td></tr><tr><th scope="row">INMX</th><td class="pos">0.30</td><td class="neg">-0.54</td><td class="neg">-0.26</td><td class="pos">0.14</td><td class="pos">0.03</td><td class="pos">0.64</td><td class="pos">0.63</td><td class="">1.00</td></tr></tbody>
+  </table></div>
+  <p class="nota" style="margin-bottom:72px">Datos tomados del archivo original. Descarga el Excel para ver todas las fórmulas.</p>
+</div>
+</body>
+</html>
