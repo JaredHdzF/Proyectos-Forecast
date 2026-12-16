@@ -1,0 +1,356 @@
+---
+title: "Proyecto_ Analisis de PIB 1980-2024 de México  por medio de un modelo ARIMA"
+author: "Jared Hernandez Figueroa - Alejandro Martínez Villalobos - Jesus Ruiz Maldonado"
+date: "2025-04-22"
+output: 
+  prettydoc::html_pretty:
+    toc: true
+    theme: architect
+header-includes:
+   -\usepackage{amsmath}
+---
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(echo = TRUE)
+
+library(tseries)
+library(forecast)
+library(dplyr)
+library(ggplot2)
+library(zoo)
+library(scales)
+```
+
+# PRIMERA PARTE
+
+## (1) Selecciona un tema de tu interés al que se pueda aplicar un modelo ARIMA para una serie de tiempo.
+
+Analisis del PIB de México
+
+## (2) Justifica brevemente la relevancia del tema y la herramienta que utilizar´as (modelo ARIMA para una serie de tiempo). Busca antecedentes en la literatura especializada.
+
+El modelo ARIMA (AutoRegressive Integrated Moving Average) es una herramienta fundamental para la predicción de series temporales, especialmente en el análisis del Producto Interno Bruto (PIB) a partir de datos históricos. Su importancia radica en su capacidad para identificar patrones y proyectar tendencias futuras con base en la dinámica económica observada, lo que facilita la toma de decisiones estratégicas en ámbitos gubernamentales, empresariales y financieros.
+El pronóstico del PIB es crucial para evaluar el crecimiento económico y anticipar posibles fluctuaciones, permitiendo la formulación de políticas públicas y estrategias de inversión. En estudios previos, la aplicación de modelos ARIMA ha demostrado generar predicciones confiables con errores relativamente bajos. Por ejemplo, investigaciones han utilizado el modelo ARIMA (3,1,2) para prever valores trimestrales del PIB en México, obteniendo diferencias del 5% respecto a los datos reales. La evolución de las técnicas de series temporales, desde enfoques como Fourier hasta modelos estocásticos modernos, ha permitido mejoras sustanciales en la precisión de estos pronósticos.
+
+## (3) Recaba los datos que necesites y determina la ventana de tiempo que sea m´as adecuada para tu investigación.
+ 
+Producto Interno Bruto (Millones de pesos a precios de 2018.) 1980-2024
+
+## (4) Describe la variable que utilizar´as, los nombres que utilizar´as, las unidades, la fuente de d´onde obtuviste los datos.
+- Nombre en el csv: y
+- Interpretación: PIB anual de México
+- Unidad de medida: Millones de Pesos mexicanos (MXN)
+- Frecuencia: Trimestral, desde 1980 hasta 2024 (Con base en 2018)
+- Fuente: INEGI
+
+La serie histórica del PIB proporcionada permitirá ajustar un modelo ARIMA para generar pronósticos confiables y evaluar tendencias económicas futuras.
+
+##(5) Organiza los datos en una tabla para RStudio. Coloca los nombres adecuados en las columnas usando la biblioteca dplyr().
+
+```{r}
+#Crear una tabla
+
+Tabla <- read.csv('PIB_trimestral.csv')
+
+#Renombrar columnas
+
+Tabla <- Tabla %>%
+  rename(Año = x, PIB_MXN = y)
+Tabla
+
+#Convertir los datos a una serie de tiempo
+#Pib en millones
+
+pib_ts <- ts(Tabla$PIB_MXN, start = c(1980,1), frequency = 4)
+print(pib_ts)
+```
+
+## (6) Elabora una gr´afica de tu serie de tiempo. Cada gr´afica debe de ir acompa˜nada de una breve explicaci´on o descripci´on. Cada afirmaci´on debe de ir acompa˜nada de una breve justificaci´on. Adem´as debe de ir con los nombres adecuados en los ejes Y y X. usa las funciones xlab y ylab de la funci´on plot().
+
+```{r}
+# Convertir el año a forma de trimestres:
+df <- Tabla %>%
+  mutate(Fecha = as.yearqtr(Año, format = "%Y/%q")) %>%
+  filter(Fecha >= as.yearqtr("1980 Q1") & Fecha <= as.yearqtr("2024 Q4")) %>%
+  select(Fecha, PIB_MXN)
+
+# Grafica
+ggplot(df, aes(x = Fecha, y = PIB_MXN)) +
+  geom_line(color = "blue") +
+  scale_x_continuous(
+    breaks = seq(from = as.numeric(as.yearqtr("1980 Q1")),
+                 to = as.numeric(as.yearqtr("2024 Q4")),
+                 by = 1),
+    labels = function(x) format(as.yearqtr(x), "%Y Q%q")
+  ) +
+  labs(title = "PIB Trimestral (1980–2024)", x = "Trimestre", y = "PIB (millones MXN)") +
+  theme_minimal() +
+  theme(axis.text.x = element_text(angle = 90, vjust = 0.5, size = 8))
+```
+
+
+
+La gráfica del Producto Interno Bruto de México (1980-2024) presenta una tendencia de crecimiento a lo largo del tiempo, lo que refleja la expansión económica del país impulsada por factores como inversión, productividad y apertura comercial. Sin embargo, también exhibe caídas significativas en períodos de crisis, como en 1982, 1995, 2009 y 2020, que se relacionan con crisis económicas nacionales e internacionales.
+La recuperación y expansión en ciertos períodos muestra la capacidad de ajuste de la economía mexicana después de momentos de contracción, con fases de crecimiento sostenido tras las crisis. Además, la variabilidad en la escala de los datos sugiere que algunas cifras pueden estar en notación científica, lo que puede afectar la interpretación visual, siendo recomendable aplicar una transformación logarítmica para mejorar la claridad de las tendencias.
+
+## (7) Determina si tu serie de tiempo es estacionaria o no. Utiliza la prueba deDickey Fuller Aumentada. Determina si es integrada y de qu´e orden.
+
+```{r}
+#Prueba de Dickey Fuller Aumentada.
+Prueba_adf_PIB <- adf.test(pib_ts)
+Prueba_adf_PIB
+
+#Es ESTACIONARIA, muy cerca a no serlo
+
+#Diferenciaciones de la serie:
+
+#Primera diferenciacion:
+
+PIB_Diff_1 <- diff(pib_ts)
+
+plot(PIB_Diff_1, type = "l", col = "dodgerblue", lwd = 2,
+     main = "PIB de México (1980-2024)- Diff 1",
+     xlab = "Año", ylab = "PIB en MXN")
+
+adf.test(PIB_Diff_1)
+
+
+
+
+```
+
+Dada la prueba de Dickey Fuller Aumentada, podemos concluir que nuestra serie es de orden 0.
+
+## (8) Grafica la acf de tu serie de tiempo. Escribe los estimadores de la acf de tu serie de tiempo.
+
+```{r}
+# Grafica ACF serie original:
+
+acf(pib_ts, lag.max = 20, main = "Autocorrelación del PIB de México (1980-2024)",
+    col = "green", lwd = 2)
+
+#Estimadores
+acf_values <- acf(pib_ts, lag.max = 20, plot = FALSE)
+print(acf_values)
+
+#Grafica ACF serie diff 2
+acf(PIB_Diff_1, lag.max = 20, main = "Autocorrelación del PIB de México (1980-2024) - DIFF 1",
+    col = "green", lwd = 2)
+
+#Estimadores
+acf_values <- acf(PIB_Diff_1, lag.max = 20, plot = FALSE)
+print(acf_values)
+
+
+```
+La grafica de Autocorrelacion se acorta rapidamente cuando es una serie diferenciada , y solo tiene un pico, por tanto, puede ser un MA 1, de otro modo aparenta ser un AR.
+
+## (9) Grafica la pacf de tu serie de tiempo. Escribe los estimadores de la pacf de tu serie de tiempo.
+
+```{r}
+# Grafica ACF serie original:
+
+pacf(pib_ts, lag.max = 20, main = "Autocorrelación Parcial del PIB de México (1980-2024)",
+    col = "green", lwd = 2)
+
+#Estimadores
+pacf_values <- pacf(pib_ts, lag.max = 20, plot = FALSE)
+print(acf_values)
+
+#Grafica ACF serie diff 2
+pacf(PIB_Diff_1, lag.max = 20, main = "Autocorrelación Parcial del PIB de México (1980-2024) - DIFF 1",
+    col = "green", lwd = 2)
+
+#Estimadores
+pacf_values <- pacf(PIB_Diff_1, lag.max = 20, plot = FALSE)
+print(acf_values)
+```
+
+Continuando con la idea anterior, cuando es diferenciada parece ser un MA, cuando se trabaja con la serie origninal un AR 1, para determinar que sucede, posteriormente calcularemos el mejor modelo ARIMA.
+
+# PARTE 2
+
+## (1) Mejor modelo AIC.
+
+### (a) Ajusta un modelo ARIMA a tu serie de tiempo. En esta ocasi´on utilizaremos el criterio de informaci´on de Akaike para seleccionar el mejor modelo. Usa el m´etodo visto en clase. Imprime una tabla con los 5 mejores modelos, seg´un AIC.
+
+
+```{r}
+ndiffs(pib_ts)  
+
+# Estimar varios modelos ARIMA para diferentes combinaciones de p y q (d ya lo tenemos)
+mejores_modelos <- list()
+aic_values <- c()
+
+d <- ndiffs(pib_ts)  
+
+# Probar combinaciones de p y q de 0 a 3 
+for (p in 0:3) {
+  for (q in 0:3) {
+    modelo <- tryCatch(
+      Arima(pib_ts, order = c(p, d, q)),
+      error = function(e) NULL
+    )
+    if (!is.null(modelo)) {
+      mejores_modelos[[paste0("ARIMA(", p, ",", d, ",", q, ")")]] <- modelo
+      aic_values <- rbind(aic_values, c(p, d, q, AIC(modelo)))
+    }
+  }
+}
+
+# Crear tabla ordenada con los mejores modelos según AIC
+colnames(aic_values) <- c("p", "d", "q", "AIC")
+aic_df <- as.data.frame(aic_values)
+aic_df <- aic_df[order(aic_df$AIC), ]
+aic_df$Modelo <- paste0("ARIMA(", aic_df$p, ",", aic_df$d, ",", aic_df$q, ")")
+
+head(aic_df[, c("Modelo", "AIC")], 10)
+
+mejor_modelo <- arima(pib_ts, order = c(3,1,1))
+mejor_modelo
+
+```
+
+### (b) Determina si cada uno de los coeficientes del mejor modelo según AIC es significativo, incluyendo el intercepto.
+
+
+```{r}
+# Calcular significancia de los coeficientes incluyendo el intercepto (drift)
+coefs <- coef(mejor_modelo)
+errores <- sqrt(diag(vcov(mejor_modelo)))
+t_values <- coefs / errores
+
+# Crear tabla de resultados
+significancia <- data.frame(
+  Coeficiente = coefs,
+  ErrorStd = errores,
+  t_value = t_values,
+  
+  #Para un nivel de confianza del 95%
+  Significativo = ifelse(abs(t_values) > 1.96, "Sí", "No")
+)
+
+print(significancia)
+```
+
+### (c) Calcula los intervalos de confianza de los estimadores del mejor modelo.
+
+```{r}
+#Intervalos de confianza:
+confint(mejor_modelo)
+```
+
+### (d) Escribe la ecuacion del mejor modelo. 
+
+$$
+X_t = 0.8626X_{t-1} + 0.1917X_{t-2} + 0.2024X_{t-3} + 18.67X_{t-1} + 0.9944W_{t-1} + W_t  
+$$
+
+## Calcula los intervalos de confianza para los parametros que calculaste.
+```{r}
+ci_param <- confint(mejor_modelo)
+print(ci_param)
+```
+## (2) Encuentra el mejor modelo de ajuste de R.
+
+### (a) Usa la funcion auto.arima(x) para encontrar el mejor modelo.
+```{r}
+modelo_auto <- auto.arima(pib_ts, seasonal = FALSE)
+modelo_auto
+
+#Utilizamos el seasonal, ya que el mejor modelo es un SARIMA, sin embargo, trabajamos en un Modelo ARIMA, pero para este tipo de datos es mejor el SARIMA, despues de lo que investigamos.
+```
+
+### (b) Determina si cada uno de los coeficientes del modelo escogido es significativo, incluyendo el intercepto. En caso de que un coeficiente no sea significativo pasa al siguiente mejor modelo.
+
+```{r}
+# Calcular significancia de los coeficientes incluyendo el intercepto (drift)
+coefs <- coef(modelo_auto)
+errores <- sqrt(diag(vcov(modelo_auto)))
+t_values <- coefs / errores
+
+# Crear tabla de resultados
+significancia <- data.frame(
+  Coeficiente = coefs,
+  ErrorStd = errores,
+  t_value = t_values,
+  
+  #Para un nivel de confianza del 95%
+  Significativo = ifelse(abs(t_values) > 1.96, "Sí", "No")
+)
+
+print(significancia)
+```
+
+
+### (c) Escribe la ecuacion de tu modelo.
+
+$$
+X_t = X_{t-1} + 85611.99 + -0.4699W{t-1}  + W_t  
+$$
+
+### (d) Calcula los intervalos de confianza para los parámetros que calculaste.
+
+```{r}
+confint(modelo_auto)
+```
+
+# Parte 3
+
+## (1) Grafica los residuos de tu modelo. Grafica la acf de los residuos de tu modelo. Interpreta ambas gr´aficas.
+
+```{r}
+acf(resid(mejor_modelo))
+
+```
+El acf de los residuos muestran una leve autocorrelación, y la barra que sobre sale más, no necesariamente indicaría que el modelo no es explicativo.
+
+## (2) Usa la prueba de Ljung-Box para revisar si los residuos de tu modelo son ruido blanco.
+
+```{r}
+#prueba de  Ljun-box, H0 es ruido blanco
+Box.test(resid(mejor_modelo), lag = 20, type = "Ljung-Box")
+
+```
+El valor “p” es extremadamente bajo, lo que indica que rechazamos la hipótesis nula, los datos no se distribuyen de manera independiente, por tanto, no es ruido blanco y no se modela bien.
+
+## (3) Realiza un histograma de los residuos de tu modelo. Con la funci´on
+
+```{r}
+hist(resid(mejor_modelo), freq = FALSE)
+
+```
+
+La distribución se inclina a un costado, no tiene una distribución normal, por tanto los residuos no son ruidos blancos.
+
+## (4) Realiza un pron´ostico usando tu modelo con la funci´on forecast() y grafica el pron´ostico. Para esto necesitas la biblioteca ’forecast’ (library(forecast)).
+
+### Pronostico de 1 año, los siguientes 4 trimestres:
+
+```{r}
+#Pronostico de 1 año
+
+plot(forecast(modelo, 4), xlimt = c(1980, 2024))
+
+
+```
+
+
+
+## (5) Calcula las ra´ıces de tu modelo con la funci´on autoplot().
+
+```{r}
+autoplot(modelo_auto)
+```
+
+La raiz parece estar en un punto intermedio, por tanto la considero estable.
+
+## (6) Da una interpretaci´on de cada uno de los coeficientes num´ericos que estimaste en la segunda parte.
+
+
+
+## (7) (7) Redacta un breve resumen de lo que encontraste, evita ser repetitivo. As´ mismo, comenta sobre la relaci´on entre los datos y los par´ametros del modelo. Discute tambi´en las ´areas de oportuinidad de tu estudio, ya sea debido a la recolecci´on de datos o a la metodolog´ıa. Escribe algunas sugerencias para futuros trabajos. Incluye la bibliograf´ıa que hayas utilizado.
+
+
+
+
